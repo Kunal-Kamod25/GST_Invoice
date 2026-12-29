@@ -11,8 +11,24 @@ export default function InvoiceDetail({ id }) {
 
   if (!inv) return <p className={error ? 'error' : ''}>{error || 'Loading…'}</p>;
 
+  const toPaise = (value) => {
+    const text = String(value ?? '').trim();
+    if (!/^\d{1,7}(\.\d{1,2})?$/.test(text)) return null;
+    const [whole, frac = ''] = text.split('.');
+    return Number(whole + frac.padEnd(2, '0'));
+  };
+
   async function pay(e) {
     e.preventDefault();
+    const paise = toPaise(amount);
+    if (!paise) {
+      setError('Enter a payment amount greater than 0 (up to 2 decimals).');
+      return;
+    }
+    if (paise > inv.balance) {
+      setError(`Payment cannot exceed the balance of ${rupees(inv.balance)}.`);
+      return;
+    }
     setError('');
     setBusy(true);
     try {
@@ -34,46 +50,87 @@ export default function InvoiceDetail({ id }) {
       <p>{inv.state}, dated {inv.date.split('-').reverse().join('/')}</p>
       <div className="scroll">
         <table>
-          <thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Price</th><th className="num">GST</th><th className="num">Taxable</th><th className="num">Tax</th></tr></thead>
+          <thead>
+            <tr>
+              <th className="idx">#</th>
+              <th>Item &amp; Description</th>
+              <th className="num">Qty</th>
+              <th className="num">Rate</th>
+              <th className="num">GST</th>
+              <th className="num">Taxable</th>
+              <th className="num">Tax</th>
+              <th className="num">Amount</th>
+            </tr>
+          </thead>
           <tbody>
-            {inv.items.map((i) => (
-              <tr key={i.id}>
-                <td>{i.description}</td><td className="num">{i.qty / 1000}</td><td className="num">{rupees(i.price)}</td>
-                <td className="num">{i.rate}%</td><td className="num">{rupees(i.taxable)}</td><td className="num">{rupees(i.cgst + i.sgst + i.igst)}</td>
-              </tr>
-            ))}
+            {inv.items.map((i, idx) => {
+              const tax = i.cgst + i.sgst + i.igst;
+              return (
+                <tr key={i.id}>
+                  <td className="idx">{idx + 1}</td>
+                  <td>{i.description}</td>
+                  <td className="num">{i.qty / 1000}</td>
+                  <td className="num">{rupees(i.price)}</td>
+                  <td className="num">{i.rate}%</td>
+                  <td className="num">{rupees(i.taxable)}</td>
+                  <td className="num">{rupees(tax)}</td>
+                  <td className="num">{rupees(i.taxable + tax)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
       <div className="summary-col">
-        <dl>
-          {summary.map(([label, value]) => (
-            <div key={label} className={label === 'Invoice total' ? 'total-row' : undefined}>
-              <dt>{label}</dt>
-              <dd>{rupees(value)}</dd>
-            </div>
-          ))}
-        </dl>
+        <table className="summary-table">
+          <tbody>
+            {summary.map(([label, value]) => {
+              const cls = label === 'Invoice total' || label === 'Balance'
+                ? 'highlight'
+                : label === 'Taxable value'
+                  ? 'sub-row'
+                  : undefined;
+              return (
+                <tr key={label} className={cls}>
+                  <td>{label}</td>
+                  <td className="num">{rupees(value)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
 
         <section className="payments-section">
           <h2>Payments</h2>
           {inv.payments.length ? (
-            <dl className="payments-list">
-              {inv.payments.map((p) => (
-                <div key={p.id}>
-                  <dt>Received on {p.paid_on.split('-').reverse().join('/')}</dt>
-                  <dd>{rupees(p.amount)}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th className="idx">#</th>
+                    <th>Date received</th>
+                    <th className="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inv.payments.map((p, idx) => (
+                    <tr key={p.id}>
+                      <td className="idx">{idx + 1}</td>
+                      <td className="nowrap">{p.paid_on.split('-').reverse().join('/')}</td>
+                      <td className="num">{rupees(p.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <p className="muted">No payment recorded yet.</p>
           )}
           {inv.balance > 0 && (
             <form onSubmit={pay} className="pay-form" noValidate>
               <label>
-                Amount received (₹)
-                <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                Amount received (₹) <span className="req" aria-hidden="true">*</span>
+                <input inputMode="decimal" required aria-invalid={error ? true : undefined} value={amount} onChange={(e) => { setAmount(e.target.value); if (error) setError(''); }} />
               </label>
               <button className="button" disabled={busy}>Record payment</button>
             </form>
