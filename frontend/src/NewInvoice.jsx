@@ -120,9 +120,9 @@ export default function NewInvoice() {
     <form onSubmit={save} noValidate>
       <h1>New invoice</h1>
       <div className="row">
-        <label>Customer name <Req /><input {...field('customer')} /></label>
-        <label>State <Req /><select {...field('state')}><option value="">Select state</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label>Invoice date <Req /><input type="date" {...field('date')} /></label>
+        <label><span>Customer name <Req /></span><input {...field('customer')} /></label>
+        <label><span>State <Req /></span><select {...field('state')}><option value="">Select state</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label><span>Invoice date <Req /></span><input type="date" {...field('date')} /></label>
       </div>
       <h2>Items</h2>
       <div className="items-table">
@@ -132,7 +132,7 @@ export default function NewInvoice() {
           <span>Quantity <Req /></span>
           <span>Unit price (₹) <Req /></span>
           <span>GST <Req /></span>
-          <span></span>
+          <span className="item-action-head">Action</span>
         </div>
         {items.map((i, idx) => (
           <div className="item" key={i.key}>
