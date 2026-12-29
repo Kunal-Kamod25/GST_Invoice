@@ -127,7 +127,7 @@ export default function NewInvoice() {
       <h2>Items</h2>
       <div className="items-table">
         <div className="item head">
-          <span className="idx">Srno</span>
+          <span className="idx">Sr. No.</span>
           <span>Description <Req /></span>
           <span>Quantity <Req /></span>
           <span>Unit price (₹) <Req /></span>
