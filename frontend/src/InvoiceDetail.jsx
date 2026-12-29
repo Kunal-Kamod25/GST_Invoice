@@ -58,8 +58,15 @@ export default function InvoiceDetail({ id }) {
 
   const formattedDate = inv.date.split('-').reverse().join('/');
   const sameState = inv.state === 'Maharashtra';
-  const summary = [['Taxable value', inv.taxable], ...(sameState ? [['CGST', inv.cgst], ['SGST', inv.sgst]] : [['IGST', inv.igst]]),
-  ['Invoice total', inv.total], ['Paid', inv.paid], ['Balance', inv.balance]];
+  const summary = [
+    ['Taxable value', rupees(inv.taxable)],
+    ['CGST', sameState ? rupees(inv.cgst) : '–'],
+    ['SGST', sameState ? rupees(inv.sgst) : '–'],
+    ['IGST', sameState ? '–' : rupees(inv.igst)],
+    ['Invoice total', rupees(inv.total)],
+    ['Paid', rupees(inv.paid)],
+    ['Balance', rupees(inv.balance)],
+  ];
 
   return (
     <>
@@ -125,7 +132,7 @@ export default function InvoiceDetail({ id }) {
               return (
                 <tr key={label} className={cls}>
                   <td>{label}</td>
-                  <td className="num">{rupees(value)}</td>
+                  <td className="num">{value}</td>
                 </tr>
               );
             })}
