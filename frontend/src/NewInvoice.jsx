@@ -4,6 +4,7 @@ import { api } from './api.js';
 const STATES = ['Maharashtra', 'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
 const blankItem = () => ({ key: crypto.randomUUID(), description: '', qty: '1', price: '', rate: '18' });
+const LABELS = { description: 'Description', qty: 'Quantity', price: 'Unit price (₹)', rate: 'GST' };
 const today = () => new Date().toLocaleDateString('en-CA'); // yyyy-mm-dd in local time
 
 export default function NewInvoice() {
@@ -14,7 +15,7 @@ export default function NewInvoice() {
 
   const field = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) });
   const itemField = (key, name) => ({
-    'aria-label': name,
+    'aria-label': LABELS[name],
     value: items.find((i) => i.key === key)[name],
     onChange: (e) => setItems(items.map((i) => (i.key === key ? { ...i, [name]: e.target.value } : i))),
   });
@@ -44,11 +45,11 @@ export default function NewInvoice() {
       <div className="item head"><span>Description</span><span>Quantity</span><span>Unit price (₹)</span><span>GST</span></div>
       {items.map((i) => (
         <div className="item" key={i.key}>
-          <input {...itemField(i.key, 'description')} />
-          <input inputMode="decimal" {...itemField(i.key, 'qty')} />
-          <input inputMode="decimal" {...itemField(i.key, 'price')} />
-          <select {...itemField(i.key, 'rate')}>{[0, 5, 18, 40].map((r) => <option key={r} value={r}>{r}%</option>)}</select>
-          <button type="button" className="link" onClick={() => setItems(items.filter((x) => x.key !== i.key))}>Remove</button>
+          <label className="item-desc"><span className="item-label">{LABELS.description}</span><input {...itemField(i.key, 'description')} /></label>
+          <label className="item-qty"><span className="item-label">{LABELS.qty}</span><input inputMode="decimal" {...itemField(i.key, 'qty')} /></label>
+          <label className="item-price"><span className="item-label">{LABELS.price}</span><input inputMode="decimal" {...itemField(i.key, 'price')} /></label>
+          <label className="item-rate"><span className="item-label">{LABELS.rate}</span><select {...itemField(i.key, 'rate')}>{[0, 5, 18, 40].map((r) => <option key={r} value={r}>{r}%</option>)}</select></label>
+          <button type="button" className="link item-remove" onClick={() => setItems(items.filter((x) => x.key !== i.key))}>Remove</button>
         </div>
       ))}
       <button type="button" className="link" onClick={() => setItems([...items, blankItem()])}>Add another item</button>
