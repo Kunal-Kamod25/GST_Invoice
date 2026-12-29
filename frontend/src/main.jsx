@@ -23,7 +23,6 @@ function App() {
         <div className="brand-block">
           <a href="#/" className="brand">{SHOP.name}</a>
           {SHOP.address && <div className="brand-meta">{SHOP.address}</div>}
-          <div className="brand-meta">{SHOP.state}</div>
           {contact && <div className="brand-meta">{contact}</div>}
           {SHOP.gstin && <div className="brand-meta">GSTIN: {SHOP.gstin}</div>}
         </div>
