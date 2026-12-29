@@ -19,13 +19,24 @@ export default function InvoiceList() {
       <h1>{rupees(due)} yet to be collected</h1>
       <div className="scroll">
         <table>
-          <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th className="num">Total</th><th className="num">Balance</th><th>Status</th></tr></thead>
+          <thead>
+            <tr>
+              <th className="idx">#</th>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th className="num">Total</th>
+              <th className="num">Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
           <tbody>
-            {list.map((i) => (
+            {list.map((i, idx) => (
               <tr key={i.id}>
+                <td className="idx">{idx + 1}</td>
                 <td><a href={`#/invoice/${i.id}`} className="serial">{i.number}</a></td>
                 <td>{i.customer}</td>
-                <td>{i.date.split('-').reverse().join('/')}</td>
+                <td className="nowrap">{i.date.split('-').reverse().join('/')}</td>
                 <td className="num">{rupees(i.total)}</td>
                 <td className="num">{rupees(i.balance)}</td>
                 <td><Status value={i.status} /></td>
