@@ -13,6 +13,29 @@ A web app for a Maharashtra shop owner to create GST invoices, view balances, an
 
 > **Note:** The backend runs on Render's free tier, so if it has been idle for a while the first request may take ~30–50 seconds to wake up.
 
+## Features
+
+- Create GST invoices with mandatory customer name, state selection, invoice date, and at least one item (`description`, `quantity`, `unit price`, and explicit GST rate: `0%`, `5%`, `18%`, or `40%`).
+- Server-side tax and total calculation in integer paise with half-up rounding per item:
+  - **Maharashtra (intra-state):** `CGST` + `SGST` (`IGST` shown as `–`).
+  - **Other states (inter-state):** `IGST` (`CGST` and `SGST` shown as `–`).
+- Strictly sequential invoice numbering (`INV-0001`, `INV-0002`, …) via an atomic `invoice_counter` table, including on TiDB Cloud.
+- Full and partial payment recording with automatic status (`Unpaid`, `Partially paid`, `Paid`) and overpayment rejection.
+- Client-side and server-side validation with clear inline error messages.
+- Consistent boxed invoice tables with `Sr. No.` numbering and responsive mobile layouts.
+- Configurable header business details (`name`, `email`, `gstin`) in `frontend/src/shopInfo.js`.
+
+## API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health and database connectivity check |
+| `GET` | `/api/invoices` | List all invoices with computed totals, paid, balance, and status |
+| `GET` | `/api/invoices/:id` | Fetch a single invoice with items and payments |
+| `POST` | `/api/invoices` | Validate input, compute taxes server-side, and create an invoice |
+| `POST` | `/api/invoices/:id/payments` | Record a payment (rejects `<= 0` or payments exceeding balance) |
+| `DELETE` | `/api/invoices/:id` | Delete an invoice and its cascaded items/payments (API only) |
+
 ## Install and Run on a New Computer
 
 ### Prerequisites
@@ -31,7 +54,7 @@ cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
 npm install
 npm start               # Runs on http://localhost:4000
 ```
-On startup, the backend automatically creates the `gst_invoices` database (when not using `DATABASE_URL`) and the `invoices`, `items`, and `payments` tables if they do not exist.
+On startup, the backend automatically creates the `gst_invoices` database (when not using `DATABASE_URL`) and the `invoice_counter`, `invoices`, `items`, and `payments` tables if they do not exist.
 
 ### 3. Run the frontend
 In a second terminal:
@@ -66,7 +89,7 @@ RUN_MYSQL_TESTS=true npm test
 ```
 
 ## Unfinished
-- No edit or delete UI for invoices and payments.
+- No edit or delete UI for invoices and payments (`DELETE /api/invoices/:id` is available on the backend API only).
 - No search, filtering, or pagination on the invoice list.
 - No printable/PDF invoice download.
 - Business details in `frontend/src/shopInfo.js` (`email`, `gstin`) are left blank to be filled in with your real shop info.
