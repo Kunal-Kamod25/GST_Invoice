@@ -27,10 +27,15 @@ export function parseInvoiceId(rawId) {
 
 export function validateInvoicePayload(body = {}) {
   const customer = String(body.customer ?? '').trim();
+  const address = String(body.address ?? '').trim();
+  const pincode = String(body.pincode ?? '').trim();
   const state = String(body.state ?? '').trim();
   const date = String(body.date ?? '').trim();
 
   if (!customer) throw fail('Enter the customer name.');
+  if (!address) throw fail('Enter the customer address.');
+  if (address.length > 500) throw fail('Address must be 500 characters or fewer.');
+  if (!/^\d{6}$/.test(pincode)) throw fail('Enter a valid 6-digit pincode.');
   if (!state) throw fail('Select the customer state.');
   if (!isRealDate(date)) throw fail('Enter a valid invoice date.');
   if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -55,7 +60,7 @@ export function validateInvoicePayload(body = {}) {
     return { description, qty, price, rate };
   });
 
-  return { customer, state, date, items };
+  return { customer, address, pincode, state, date, items };
 }
 
 export function validatePaymentPayload(body = {}) {

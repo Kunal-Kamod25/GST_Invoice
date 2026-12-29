@@ -9,6 +9,8 @@ const SCHEMA_STATEMENTS = [
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     invoice_no INT UNSIGNED NULL UNIQUE,
     customer VARCHAR(255) NOT NULL,
+    address VARCHAR(500) NOT NULL DEFAULT '',
+    pincode VARCHAR(10) NOT NULL DEFAULT '',
     state VARCHAR(100) NOT NULL,
     date DATE NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -115,10 +117,17 @@ export async function initSchema(pool) {
   // Upgrade existing databases created before invoice_no existed.
   const [cols] = await pool.query(
     `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'invoice_no'`
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices'`
   );
-  if (cols.length === 0) {
+  const existingCols = new Set(cols.map((c) => c.COLUMN_NAME));
+  if (!existingCols.has('invoice_no')) {
     await pool.query('ALTER TABLE invoices ADD COLUMN invoice_no INT UNSIGNED NULL');
+  }
+  if (!existingCols.has('address')) {
+    await pool.query("ALTER TABLE invoices ADD COLUMN address VARCHAR(500) NOT NULL DEFAULT ''");
+  }
+  if (!existingCols.has('pincode')) {
+    await pool.query("ALTER TABLE invoices ADD COLUMN pincode VARCHAR(10) NOT NULL DEFAULT ''");
   }
 
   const [indexes] = await pool.query(

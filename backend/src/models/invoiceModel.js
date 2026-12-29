@@ -24,7 +24,7 @@ function normalizePayment(row) {
 export function createInvoiceModel(pool) {
   async function loadRecord(conn, id) {
     const [invoiceRows] = await conn.query(
-      "SELECT id, invoice_no, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices WHERE id = ?",
+      "SELECT id, invoice_no, customer, address, pincode, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices WHERE id = ?",
       [id]
     );
     if (invoiceRows.length === 0) return null;
@@ -59,7 +59,7 @@ export function createInvoiceModel(pool) {
 
     async findAll() {
       const [invoiceRows] = await pool.query(
-        "SELECT id, invoice_no, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices ORDER BY COALESCE(invoice_no, id) DESC, id DESC"
+        "SELECT id, invoice_no, customer, address, pincode, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices ORDER BY COALESCE(invoice_no, id) DESC, id DESC"
       );
       if (invoiceRows.length === 0) return [];
 
@@ -102,7 +102,7 @@ export function createInvoiceModel(pool) {
       return loadRecord(pool, id);
     },
 
-    async create({ customer, state, date, items }) {
+    async create({ customer, address, pincode, state, date, items }) {
       const conn = await pool.getConnection();
       try {
         await conn.beginTransaction();
@@ -117,8 +117,8 @@ export function createInvoiceModel(pool) {
         await conn.query('UPDATE invoice_counter SET next_no = next_no + 1 WHERE id = 1');
 
         const [result] = await conn.query(
-          'INSERT INTO invoices (invoice_no, customer, state, date) VALUES (?, ?, ?, ?)',
-          [invoiceNo, customer, state, date]
+          'INSERT INTO invoices (invoice_no, customer, address, pincode, state, date) VALUES (?, ?, ?, ?, ?, ?)',
+          [invoiceNo, customer, address, pincode, state, date]
         );
         const invoiceId = Number(result.insertId);
 

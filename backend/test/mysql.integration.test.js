@@ -44,7 +44,13 @@ test('MySQL end-to-end assignment example', { skip: !shouldRun }, async (t) => {
     { description: 'Visiting cards', qty: '3', price: '249.50', rate: 18 },
     { description: 'Paper bags', qty: '10', price: '42.00', rate: 5 },
   ];
-  const bill = { customer: 'Asha Traders', date: '2026-12-29', items };
+  const bill = {
+    customer: 'Asha Traders',
+    address: '123 Main Road, Market Yard',
+    pincode: '411001',
+    date: '2026-12-29',
+    items,
+  };
 
   const mh = await post('', { ...bill, state: 'Maharashtra' });
   assert.deepEqual([mh.taxable, mh.cgst, mh.sgst, mh.igst, mh.total], [116850, 7787, 7787, 0, 132424]);
