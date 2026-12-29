@@ -25,17 +25,6 @@ A web app for a Maharashtra shop owner to create GST invoices, view balances, an
 - Consistent boxed invoice tables with `Sr. No.` numbering and responsive mobile layouts.
 - Configurable header business details (`name`, `email`, `gstin`) in `frontend/src/shopInfo.js`.
 
-## API Endpoints
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/health` | Health and database connectivity check |
-| `GET` | `/api/invoices` | List all invoices with computed totals, paid, balance, and status |
-| `GET` | `/api/invoices/:id` | Fetch a single invoice with items and payments |
-| `POST` | `/api/invoices` | Validate input, compute taxes server-side, and create an invoice |
-| `POST` | `/api/invoices/:id/payments` | Record a payment (rejects `<= 0` or payments exceeding balance) |
-| `DELETE` | `/api/invoices/:id` | Delete an invoice and its cascaded items/payments (API only) |
-
 ## Install and Run on a New Computer
 
 Everything runs locally for **free** using Node.js and MySQL (or Docker Desktop). Environment templates are provided in `backend/.env.example` and `frontend/.env.example` — no secrets are committed.
