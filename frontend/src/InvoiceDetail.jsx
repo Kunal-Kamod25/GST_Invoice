@@ -70,17 +70,12 @@ export default function InvoiceDetail({ id }) {
 
   return (
     <>
-      <div className="invoice-actions no-print">
-        <button type="button" className="button" onClick={() => window.print()}>Print invoice</button>
-        <button type="button" className="button button-danger" disabled={removing} onClick={removeInvoice}>
-          {removing ? 'Removing…' : 'Remove invoice'}
-        </button>
-      </div>
       <div className="invoice-head">
         <div className="bill-to">
           <div className="section-label">Bill To</div>
           <div className="customer-name">{inv.customer}</div>
-          <div>{inv.state}</div>
+          {inv.address && <div className="bill-address">{inv.address}</div>}
+          <div>{[inv.state, inv.pincode].filter(Boolean).join(' - ')}</div>
         </div>
         <div className="invoice-meta">
           <h1><span className="serial">{inv.number}</span> <Status value={inv.status} /></h1>
@@ -177,6 +172,12 @@ export default function InvoiceDetail({ id }) {
           {error && <p className="error no-print" role="alert">{error}</p>}
         </section>
       </div>
+      <footer className="invoice-actions no-print">
+        <button type="button" className="button" onClick={() => window.print()}>Print invoice</button>
+        <button type="button" className="button button-danger" disabled={removing} onClick={removeInvoice}>
+          {removing ? 'Removing…' : 'Remove invoice'}
+        </button>
+      </footer>
     </>
   );
 }

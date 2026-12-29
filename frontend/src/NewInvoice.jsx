@@ -21,6 +21,9 @@ const toUnits = (value, places) => {
 function validateInvoice(form, items) {
   const errors = {};
   if (!form.customer.trim()) errors.customer = 'Enter the customer name.';
+  if (!form.address.trim()) errors.address = 'Enter the customer address.';
+  else if (form.address.trim().length > 500) errors.address = 'Address must be 500 characters or fewer.';
+  if (!/^\d{6}$/.test(form.pincode.trim())) errors.pincode = 'Enter a valid 6-digit pincode.';
   if (!form.state || !STATES.includes(form.state)) errors.state = 'Select the customer state.';
   if (!isRealDate(form.date.trim())) errors.date = 'Enter a valid invoice date.';
   if (!items.length) return { errors, message: 'Add at least one item.' };
@@ -48,7 +51,7 @@ function validateInvoice(form, items) {
 const Req = () => <span className="req" aria-hidden="true">*</span>;
 
 export default function NewInvoice() {
-  const [form, setForm] = useState({ customer: '', state: '', date: today() });
+  const [form, setForm] = useState({ customer: '', address: '', pincode: '', state: '', date: today() });
   const [items, setItems] = useState([blankItem()]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
@@ -123,6 +126,10 @@ export default function NewInvoice() {
         <label><span>Customer name <Req /></span><input {...field('customer')} /></label>
         <label><span>State <Req /></span><select {...field('state')}><option value="">Select state</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label><span>Invoice date <Req /></span><input type="date" {...field('date')} /></label>
+      </div>
+      <div className="row row-address">
+        <label className="address-field"><span>Address <Req /></span><input maxLength={500} placeholder="Street, area, city" {...field('address')} /></label>
+        <label className="pincode-field"><span>Pincode <Req /></span><input inputMode="numeric" maxLength={6} placeholder="6-digit pincode" {...field('pincode')} /></label>
       </div>
       <h2>Items</h2>
       <div className="items-table">
