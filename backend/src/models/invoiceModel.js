@@ -187,5 +187,10 @@ export function createInvoiceModel(pool) {
         conn.release();
       }
     },
+
+    async remove(id) {
+      const [result] = await pool.query('DELETE FROM invoices WHERE id = ?', [id]);
+      return result.affectedRows > 0;
+    },
   };
 }
