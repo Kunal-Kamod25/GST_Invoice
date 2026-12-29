@@ -12,6 +12,7 @@ export function createInvoiceRouter(controller) {
   router.get('/:id', asyncHandler(controller.getInvoice));
   router.post('/', asyncHandler(controller.createInvoice));
   router.post('/:id/payments', asyncHandler(controller.addPayment));
+  router.delete('/:id', asyncHandler(controller.deleteInvoice));
 
   return router;
 }
