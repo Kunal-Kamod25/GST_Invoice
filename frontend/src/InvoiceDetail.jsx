@@ -52,7 +52,7 @@ export default function InvoiceDetail({ id }) {
         <table>
           <thead>
             <tr>
-              <th className="idx">Srno</th>
+              <th className="idx">Sr. No.</th>
               <th>Item &amp; Description</th>
               <th className="num">Qty</th>
               <th className="num">Rate</th>
