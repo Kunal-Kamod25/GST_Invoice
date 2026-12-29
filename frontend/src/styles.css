@@ -23,9 +23,18 @@ input, select { display: block; width: 100%; padding: 8px; font: inherit; color:
 .head { font-size: .9rem; }
 .status { display: inline-block; font-size: .9rem; font-weight: 500; padding: 0 8px; border: 1.5px solid; border-radius: 3px; white-space: nowrap; }
 .Unpaid { color: var(--red); } .Partially { color: #8a5a00; } .Paid { color: #1c6b3c; }
-dl { max-width: 320px; margin-left: auto; }
-dl div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+.summary-col { max-width: 340px; margin: 16px 0 0 auto; }
+dl { margin: 0; }
+dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--rule); padding: 6px 0; }
+dl dt, dl dd { white-space: nowrap; }
+.total-row { font-weight: 700; }
 dd { margin: 0; }
+.payments-section { margin-top: 20px; }
+.payments-section h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.payments-list dt { font-size: .95rem; }
+.muted { margin: 6px 0 0; opacity: .75; font-size: .95rem; }
+.pay-form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.pay-form .button { width: 100%; }
 .error { color: var(--red); font-weight: 500; }
 :focus-visible { outline: 3px solid #e0a100; }
-@media (max-width: 600px) { .head { display: none; } .item { grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); padding-bottom: 8px; } main { padding: 16px; } }
+@media (max-width: 600px) { .head { display: none; } .item { grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); padding-bottom: 8px; } .summary-col { max-width: none; } main { padding: 16px; } }

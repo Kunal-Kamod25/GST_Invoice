@@ -45,19 +45,42 @@ export default function InvoiceDetail({ id }) {
           </tbody>
         </table>
       </div>
-      <dl>{summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{rupees(value)}</dd></div>)}</dl>
+      <div className="summary-col">
+        <dl>
+          {summary.map(([label, value]) => (
+            <div key={label} className={label === 'Invoice total' ? 'total-row' : undefined}>
+              <dt>{label}</dt>
+              <dd>{rupees(value)}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <h2>Payments</h2>
-      {inv.payments.length ? (
-        <ul>{inv.payments.map((p) => <li key={p.id}>{rupees(p.amount)} received on {p.paid_on.split('-').reverse().join('/')}</li>)}</ul>
-      ) : <p>No payment recorded yet.</p>}
-      {inv.balance > 0 && (
-        <form onSubmit={pay} className="row" noValidate>
-          <label>Amount received (₹)<input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-          <button className="button" disabled={busy}>Record payment</button>
-        </form>
-      )}
-      {error && <p className="error" role="alert">{error}</p>}
+        <section className="payments-section">
+          <h2>Payments</h2>
+          {inv.payments.length ? (
+            <dl className="payments-list">
+              {inv.payments.map((p) => (
+                <div key={p.id}>
+                  <dt>Received on {p.paid_on.split('-').reverse().join('/')}</dt>
+                  <dd>{rupees(p.amount)}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="muted">No payment recorded yet.</p>
+          )}
+          {inv.balance > 0 && (
+            <form onSubmit={pay} className="pay-form" noValidate>
+              <label>
+                Amount received (₹)
+                <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </label>
+              <button className="button" disabled={busy}>Record payment</button>
+            </form>
+          )}
+          {error && <p className="error" role="alert">{error}</p>}
+        </section>
+      </div>
     </>
   );
 }
