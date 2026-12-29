@@ -11,6 +11,7 @@ const SCHEMA_STATEMENTS = [
     customer VARCHAR(255) NOT NULL,
     address VARCHAR(500) NOT NULL DEFAULT '',
     pincode VARCHAR(10) NOT NULL DEFAULT '',
+    phone VARCHAR(20) NOT NULL DEFAULT '',
     state VARCHAR(100) NOT NULL,
     date DATE NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -128,6 +129,9 @@ export async function initSchema(pool) {
   }
   if (!existingCols.has('pincode')) {
     await pool.query("ALTER TABLE invoices ADD COLUMN pincode VARCHAR(10) NOT NULL DEFAULT ''");
+  }
+  if (!existingCols.has('phone')) {
+    await pool.query("ALTER TABLE invoices ADD COLUMN phone VARCHAR(20) NOT NULL DEFAULT ''");
   }
 
   const [indexes] = await pool.query(

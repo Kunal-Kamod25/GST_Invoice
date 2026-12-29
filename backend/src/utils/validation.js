@@ -29,6 +29,7 @@ export function validateInvoicePayload(body = {}) {
   const customer = String(body.customer ?? '').trim();
   const address = String(body.address ?? '').trim();
   const pincode = String(body.pincode ?? '').trim();
+  const phone = String(body.phone ?? '').trim();
   const state = String(body.state ?? '').trim();
   const date = String(body.date ?? '').trim();
 
@@ -36,6 +37,7 @@ export function validateInvoicePayload(body = {}) {
   if (!address) throw fail('Enter the customer address.');
   if (address.length > 500) throw fail('Address must be 500 characters or fewer.');
   if (!/^\d{6}$/.test(pincode)) throw fail('Enter a valid 6-digit pincode.');
+  if (!/^\d{10}$/.test(phone)) throw fail('Enter a valid 10-digit phone number.');
   if (!state) throw fail('Select the customer state.');
   if (!isRealDate(date)) throw fail('Enter a valid invoice date.');
   if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -60,7 +62,7 @@ export function validateInvoicePayload(body = {}) {
     return { description, qty, price, rate };
   });
 
-  return { customer, address, pincode, state, date, items };
+  return { customer, address, pincode, phone, state, date, items };
 }
 
 export function validatePaymentPayload(body = {}) {

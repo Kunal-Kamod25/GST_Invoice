@@ -48,6 +48,7 @@ test('MySQL end-to-end assignment example', { skip: !shouldRun }, async (t) => {
     customer: 'Asha Traders',
     address: '123 Main Road, Market Yard',
     pincode: '411001',
+    phone: '9876543210',
     date: '2026-12-29',
     items,
   };

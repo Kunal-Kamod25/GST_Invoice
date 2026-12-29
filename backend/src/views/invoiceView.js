@@ -14,6 +14,7 @@ export function formatInvoice({ invoice, items, payments }) {
     customer: invoice.customer,
     address: invoice.address || '',
     pincode: invoice.pincode || '',
+    phone: invoice.phone || '',
     state: invoice.state,
     date: invoice.date,
     items: lines.map((line) => ({

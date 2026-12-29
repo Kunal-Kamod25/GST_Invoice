@@ -26,10 +26,10 @@ function createMemoryInvoiceModel() {
       const rec = records.get(id);
       return rec ? clone(rec) : null;
     },
-    async create({ customer, address, pincode, state, date, items }) {
+    async create({ customer, address, pincode, phone, state, date, items }) {
       const id = nextInvoiceId++;
       const rec = {
-        invoice: { id, invoice_no: id, customer, address, pincode, state, date },
+        invoice: { id, invoice_no: id, customer, address, pincode, phone, state, date },
         items: items.map((it) => ({ id: nextItemId++, invoice_id: id, ...it })),
         payments: [],
       };
@@ -97,6 +97,7 @@ test('assignment example: tax, payments, and invalid input', async (t) => {
     customer: 'Asha Traders',
     address: '123 Main Road, Market Yard',
     pincode: '411001',
+    phone: '9876543210',
     date: '2026-12-29',
     items: exampleItems,
   };
@@ -139,6 +140,8 @@ test('assignment example: tax, payments, and invalid input', async (t) => {
   assert.equal((await post('', { ...bill, address: '  ', state: 'Goa' })).statusCode, 400);
   assert.equal((await post('', { ...bill, pincode: '4110', state: 'Goa' })).statusCode, 400);
   assert.equal((await post('', { ...bill, pincode: 'abcdef', state: 'Goa' })).statusCode, 400);
+  assert.equal((await post('', { ...bill, phone: '98765', state: 'Goa' })).statusCode, 400);
+  assert.equal((await post('', { ...bill, phone: 'abcdefghij', state: 'Goa' })).statusCode, 400);
   assert.equal((await post('', { ...bill, state: 'Goa', date: '2026-02-30' })).statusCode, 400);
   assert.equal((await post('', { ...bill, state: 'Goa', items: [] })).statusCode, 400);
   assert.equal(
