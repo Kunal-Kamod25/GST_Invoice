@@ -13,18 +13,6 @@ A web app for a Maharashtra shop owner to create GST invoices, view balances, an
 
 > **Note:** The backend runs on Render's free tier, so if it has been idle for a while the first request may take ~30–50 seconds to wake up.
 
-## Features
-
-- Create GST invoices with mandatory customer name, state selection, invoice date, and at least one item (`description`, `quantity`, `unit price`, and explicit GST rate: `0%`, `5%`, `18%`, or `40%`).
-- Server-side tax and total calculation in integer paise with half-up rounding per item:
-  - **Maharashtra (intra-state):** `CGST` + `SGST` (`IGST` shown as `–`).
-  - **Other states (inter-state):** `IGST` (`CGST` and `SGST` shown as `–`).
-- Strictly sequential invoice numbering (`INV-0001`, `INV-0002`, …) via an atomic `invoice_counter` table, including on TiDB Cloud.
-- Full and partial payment recording with automatic status (`Unpaid`, `Partially paid`, `Paid`) and overpayment rejection.
-- Client-side and server-side validation with clear inline error messages.
-- Consistent boxed invoice tables with `Sr. No.` numbering and responsive mobile layouts.
-- Configurable header business details (`name`, `email`, `gstin`) in `frontend/src/shopInfo.js`.
-
 ## Install and Run on a New Computer
 
 Everything runs locally for **free** using Node.js and MySQL (or Docker Desktop). Environment templates are provided in `backend/.env.example` and `frontend/.env.example` — no secrets are committed.
