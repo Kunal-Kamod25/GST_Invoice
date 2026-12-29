@@ -42,8 +42,14 @@ const SCHEMA_STATEMENTS = [
   ) ENGINE=InnoDB`,
 ];
 
+function buildTlsOptions(sslEnabled) {
+  return sslEnabled
+    ? { ssl: { rejectUnauthorized: false } }
+    : { allowPublicKeyRetrieval: true };
+}
+
 function buildPoolOptions(dbConfig) {
-  const ssl = dbConfig.ssl ? { rejectUnauthorized: false } : undefined;
+  const tls = buildTlsOptions(dbConfig.ssl);
   const common = {
     waitForConnections: true,
     connectionLimit: 10,
@@ -61,7 +67,7 @@ function buildPoolOptions(dbConfig) {
       user: decodeURIComponent(parsed.username),
       password: decodeURIComponent(parsed.password),
       database: parsed.pathname.replace(/^\//, ''),
-      ...(ssl ? { ssl } : {}),
+      ...tls,
     };
   }
 
@@ -72,7 +78,7 @@ function buildPoolOptions(dbConfig) {
     user: dbConfig.user,
     password: dbConfig.password,
     database: dbConfig.database,
-    ...(ssl ? { ssl } : {}),
+    ...tls,
   };
 }
 
@@ -85,7 +91,7 @@ export async function ensureDatabaseExists(dbConfig) {
     port: dbConfig.port,
     user: dbConfig.user,
     password: dbConfig.password,
-    ...(dbConfig.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
+    ...buildTlsOptions(dbConfig.ssl),
   });
   try {
     const safeName = `\`${String(dbConfig.database).replaceAll('`', '``')}\``;
