@@ -7,6 +7,7 @@ export default function InvoiceDetail({ id }) {
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
   useEffect(() => { api(`/${id}`).then(setInv).catch((e) => setError(e.message)); }, [id]);
 
   if (!inv) return <p className={error ? 'error' : ''}>{error || 'Loading…'}</p>;
@@ -40,14 +41,45 @@ export default function InvoiceDetail({ id }) {
     setBusy(false);
   }
 
+  async function removeInvoice() {
+    if (!confirm(`Remove invoice ${inv.number} for ${inv.customer}? This cannot be undone.`)) {
+      return;
+    }
+    setError('');
+    setRemoving(true);
+    try {
+      await api(`/${id}`, undefined, 'DELETE');
+      location.hash = '#/';
+    } catch (err) {
+      setError(err.message);
+      setRemoving(false);
+    }
+  }
+
+  const formattedDate = inv.date.split('-').reverse().join('/');
   const sameState = inv.state === 'Maharashtra';
   const summary = [['Taxable value', inv.taxable], ...(sameState ? [['CGST', inv.cgst], ['SGST', inv.sgst]] : [['IGST', inv.igst]]),
   ['Invoice total', inv.total], ['Paid', inv.paid], ['Balance', inv.balance]];
 
   return (
     <>
-      <h1><span className="serial">{inv.number}</span> {inv.customer} <Status value={inv.status} /></h1>
-      <p>{inv.state}, dated {inv.date.split('-').reverse().join('/')}</p>
+      <div className="invoice-actions no-print">
+        <button type="button" className="button" onClick={() => window.print()}>Print invoice</button>
+        <button type="button" className="button button-danger" disabled={removing} onClick={removeInvoice}>
+          {removing ? 'Removing…' : 'Remove invoice'}
+        </button>
+      </div>
+      <div className="invoice-head">
+        <div className="bill-to">
+          <div className="section-label">Bill To</div>
+          <div className="customer-name">{inv.customer}</div>
+          <div>{inv.state}</div>
+        </div>
+        <div className="invoice-meta">
+          <h1><span className="serial">{inv.number}</span> <Status value={inv.status} /></h1>
+          <div>Date: {formattedDate}</div>
+        </div>
+      </div>
       <div className="scroll">
         <table>
           <thead>
@@ -127,7 +159,7 @@ export default function InvoiceDetail({ id }) {
             <p className="muted">No payment recorded yet.</p>
           )}
           {inv.balance > 0 && (
-            <form onSubmit={pay} className="pay-form" noValidate>
+            <form onSubmit={pay} className="pay-form no-print" noValidate>
               <label>
                 Amount received (₹) <span className="req" aria-hidden="true">*</span>
                 <input inputMode="decimal" required aria-invalid={error ? true : undefined} value={amount} onChange={(e) => { setAmount(e.target.value); if (error) setError(''); }} />
@@ -135,7 +167,7 @@ export default function InvoiceDetail({ id }) {
               <button className="button" disabled={busy}>Record payment</button>
             </form>
           )}
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="error no-print" role="alert">{error}</p>}
         </section>
       </div>
     </>
