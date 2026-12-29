@@ -24,6 +24,7 @@ function validateInvoice(form, items) {
   if (!form.address.trim()) errors.address = 'Enter the customer address.';
   else if (form.address.trim().length > 500) errors.address = 'Address must be 500 characters or fewer.';
   if (!/^\d{6}$/.test(form.pincode.trim())) errors.pincode = 'Enter a valid 6-digit pincode.';
+  if (!/^\d{10}$/.test(form.phone.trim())) errors.phone = 'Enter a valid 10-digit phone number.';
   if (!form.state || !STATES.includes(form.state)) errors.state = 'Select the customer state.';
   if (!isRealDate(form.date.trim())) errors.date = 'Enter a valid invoice date.';
   if (!items.length) return { errors, message: 'Add at least one item.' };
@@ -51,7 +52,7 @@ function validateInvoice(form, items) {
 const Req = () => <span className="req" aria-hidden="true">*</span>;
 
 export default function NewInvoice() {
-  const [form, setForm] = useState({ customer: '', address: '', pincode: '', state: '', date: today() });
+  const [form, setForm] = useState({ customer: '', address: '', pincode: '', phone: '', state: '', date: today() });
   const [items, setItems] = useState([blankItem()]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
@@ -130,6 +131,7 @@ export default function NewInvoice() {
       <div className="row row-address">
         <label className="address-field"><span>Address <Req /></span><input maxLength={500} placeholder="Street, area, city" {...field('address')} /></label>
         <label className="pincode-field"><span>Pincode <Req /></span><input inputMode="numeric" maxLength={6} placeholder="6-digit pincode" {...field('pincode')} /></label>
+        <label className="phone-field"><span>Phone number <Req /></span><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile" {...field('phone')} /></label>
       </div>
       <h2>Items</h2>
       <div className="items-table">

@@ -76,6 +76,7 @@ export default function InvoiceDetail({ id }) {
           <div className="customer-name">{inv.customer}</div>
           {inv.address && <div className="bill-address">{inv.address}</div>}
           <div>{[inv.state, inv.pincode].filter(Boolean).join(' - ')}</div>
+          {inv.phone && <div>Phone: {inv.phone}</div>}
         </div>
         <div className="invoice-meta">
           <h1><span className="serial">{inv.number}</span> <Status value={inv.status} /></h1>

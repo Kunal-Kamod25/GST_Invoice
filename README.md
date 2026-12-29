@@ -54,7 +54,7 @@ The test suite covers:
 - All allowed GST rates (`0%`, `5%`, `18%`, `40%`)
 - The exact assignment example (Maharashtra `₹1,324.24` vs Karnataka `₹1,324.23`)
 - Payment lifecycle (`Unpaid` → `Partially paid` with `₹1,000.00` → rejects `₹324.25`, `0`, negative → `Paid` with `₹324.24`)
-- Server-side validation (empty items, negative qty, zero price, invalid rate/date, missing customer/address/pincode)
+- Server-side validation (empty items, negative qty, zero price, invalid rate/date, missing customer/address/pincode/phone)
 
 To also run the integration test against a live MySQL server (creates `gst_invoices_test`):
 ```bash
