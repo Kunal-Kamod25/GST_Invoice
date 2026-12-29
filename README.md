@@ -54,7 +54,7 @@ The test suite covers:
 - All allowed GST rates (`0%`, `5%`, `18%`, `40%`)
 - The exact assignment example (Maharashtra `₹1,324.24` vs Karnataka `₹1,324.23`)
 - Payment lifecycle (`Unpaid` → `Partially paid` with `₹1,000.00` → rejects `₹324.25`, `0`, negative → `Paid` with `₹324.24`)
-- Server-side validation (empty items, negative qty, zero price, invalid rate/date, missing customer/address/pincode/phone)
+- Server-side validation (empty items, negative qty, zero price, invalid rate/date, missing customer)
 
 To also run the integration test against a live MySQL server (creates `gst_invoices_test`):
 ```bash
@@ -66,7 +66,7 @@ RUN_MYSQL_TESTS=true npm test
 ```
 
 ## Unfinished
-- No edit for existing invoices, and no edit or delete for individual payments (deleting an entire invoice is supported).
+- No edit or delete UI for invoices and payments.
 - No search, filtering, or pagination on the invoice list.
-- No server-generated PDF download (use the **Print invoice** button to print or save as PDF from the browser).
-- Business details in `frontend/src/shopInfo.js` (`address`, `phone`, `email`, `gstin`) are left blank to be filled in with your real shop info.
+- No printable/PDF invoice download.
+- Business details in `frontend/src/shopInfo.js` (`email`, `gstin`) are left blank to be filled in with your real shop info.

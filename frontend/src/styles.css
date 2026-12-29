@@ -21,8 +21,6 @@ tbody tr:hover td { background: #f5f8fd; }
 input, select { display: block; width: 100%; height: 42px; padding: 8px 10px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
 .button { background: var(--ink); color: #fff; border: 0; border-radius: 3px; padding: 9px 18px; font: inherit; text-decoration: none; cursor: pointer; }
 .button:disabled { opacity: .6; }
-.button-danger { background: var(--red); }
-.invoice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .invoice-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 .section-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .75; margin-bottom: 2px; }
 .customer-name { font-size: 1.15rem; font-weight: 700; }
@@ -36,11 +34,6 @@ input, select { display: block; width: 100%; height: 42px; padding: 8px 10px; fo
 .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 .row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; }
 .row .button { flex: 0 0 auto; }
-.row-address { margin-top: 14px; }
-.row-address .address-field { flex: 2 1 300px; }
-.row-address .pincode-field { flex: 1 1 140px; max-width: 190px; }
-.row-address .phone-field { flex: 1 1 160px; max-width: 210px; }
-.bill-address { white-space: pre-line; max-width: 340px; }
 .items-table { border: 1px solid var(--ink); background: var(--paper); }
 .item { display: grid; grid-template-columns: 68px minmax(180px, 3fr) minmax(85px, .9fr) minmax(115px, 1.2fr) minmax(130px, 1.15fr) 82px; border-bottom: 1px solid var(--cell-border); }
 .item:last-child { border-bottom: 0; }
@@ -84,18 +77,7 @@ input, select { display: block; width: 100%; height: 42px; padding: 8px 10px; fo
   .item-rate { padding-bottom: 12px; }
   .item-remove { padding: 9px 0; }
   .summary-col { max-width: none; }
-  .row-address .pincode-field, .row-address .phone-field { max-width: none; }
-  .invoice-actions { justify-content: flex-start; }
   .invoice-meta { text-align: left; }
   .invoice-meta h1 { justify-content: flex-start; }
   main { padding: 16px; }
-}
-@media print {
-  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  header { max-width: none; padding: 0 0 12px; }
-  main { max-width: none; margin: 0; padding: 16px 0 0; border-top: 3px double var(--ink); }
-  .no-print { display: none !important; }
-  .scroll { overflow: visible; }
-  tbody tr:hover td { background: transparent; }
-  .summary-col { page-break-inside: avoid; }
 }

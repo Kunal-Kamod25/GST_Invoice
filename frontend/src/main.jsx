@@ -16,17 +16,15 @@ function App() {
   }, []);
 
   const id = route.match(/^#\/invoice\/(\d+)/)?.[1];
-  const contact = [SHOP.phone, SHOP.email].filter(Boolean).join(' | ');
   return (
     <>
       <header>
         <div className="brand-block">
           <a href="#/" className="brand">{SHOP.name}</a>
-          {SHOP.address && <div className="brand-meta">{SHOP.address}</div>}
-          {contact && <div className="brand-meta">{contact}</div>}
+          {SHOP.email && <div className="brand-meta">{SHOP.email}</div>}
           {SHOP.gstin && <div className="brand-meta">GSTIN: {SHOP.gstin}</div>}
         </div>
-        <a href="#/new" className="button no-print">New invoice</a>
+        <a href="#/new" className="button">New invoice</a>
       </header>
       <main>
         {route === '#/new' ? <NewInvoice /> : id ? <InvoiceDetail key={id} id={id} /> : <InvoiceList />}
