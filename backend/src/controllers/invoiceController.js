@@ -36,5 +36,12 @@ export function createInvoiceController(invoiceModel) {
       const record = await invoiceModel.recordPayment(id, amount);
       res.status(201).json(formatInvoice(record));
     },
+
+    async deleteInvoice(req, res) {
+      const id = parseInvoiceId(req.params.id);
+      const deleted = await invoiceModel.remove(id);
+      if (!deleted) throw fail('Invoice not found.', 404);
+      res.json({ deleted: true, id });
+    },
   };
 }
