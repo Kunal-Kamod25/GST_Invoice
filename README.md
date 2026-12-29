@@ -4,73 +4,36 @@ A web app for a Maharashtra shop owner to create GST invoices, view balances, an
 
 **Stack:** React (Vite) + Node.js (Express, MVC architecture) + MySQL
 
-## Folder Structure
+## Live Deployment
 
-```text
-GST_Invoice/
-├── frontend/                   # React + Vite UI
-│   ├── src/
-│   │   ├── api.js              # API client (supports VITE_API_URL)
-│   │   ├── main.jsx            # Hash router & layout
-│   │   ├── InvoiceList.jsx     # Invoice list & total due
-│   │   ├── NewInvoice.jsx      # Create invoice form
-│   │   ├── InvoiceDetail.jsx   # Tax breakdown & payment recording
-│   │   └── styles.css          # Bill-book theme
-│   ├── .env.example
-│   ├── vercel.json
-│   └── package.json
-├── backend/                    # Express REST API (MVC architecture)
-│   ├── database/
-│   │   └── schema.sql          # Standalone MySQL schema
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── env.js          # Environment config
-│   │   │   └── database.js     # MySQL pool & auto schema init
-│   │   ├── models/
-│   │   │   └── invoiceModel.js # MySQL queries, transactions & row locks
-│   │   ├── views/
-│   │   │   └── invoiceView.js  # JSON response presenter & derived fields
-│   │   ├── controllers/
-│   │   │   └── invoiceController.js # HTTP request handlers
-│   │   ├── routes/
-│   │   │   └── invoiceRoutes.js # Express routes
-│   │   ├── middleware/
-│   │   │   └── errorHandler.js # Error & 404 handlers
-│   │   ├── utils/
-│   │   │   ├── money.js        # Exact paise math & half-up GST rounding
-│   │   │   └── validation.js   # Server-side input validation
-│   │   ├── app.js              # Express app factory
-│   │   └── index.js            # Entry point
-│   ├── test/
-│   │   ├── invoice.test.js     # Tax, rounding, payment & validation tests
-│   │   └── mysql.integration.test.js # Optional live MySQL e2e test
-│   ├── .env.example
-│   └── package.json
-├── docker-compose.yml          # Optional local MySQL 8.4 container
-└── render.yaml                 # Render blueprint for backend deployment
-```
+- **Frontend (Vercel):** https://gst-invoice-rosy.vercel.app/
+- **Backend API (Render):** https://gst-invoice-1.onrender.com
+- **API Health Check:** https://gst-invoice-1.onrender.com/api/health
+- **Database:** TiDB Cloud Starter (MySQL-compatible, TLS enabled)
 
-## Run Locally on a New Computer
+> **Note:** The backend runs on Render's free tier, so if it has been idle for a while the first request may take ~30–50 seconds to wake up.
+
+## Install and Run on a New Computer
 
 ### Prerequisites
 - **Node.js 20.12+** (tested on Node 22)
-- **MySQL 8.0+** (or MySQL 9.x), OR Docker Desktop
+- **MySQL 8.0+** (or MySQL 9.x), or Docker Desktop
 
 ### 1. Start MySQL
-- **Option A (Local MySQL):** Make sure your MySQL Server service is running on port `3306`.
-- **Option B (Docker):** Run `docker compose up -d` from the repository root.
+- **Local MySQL:** Ensure your MySQL Server service is running on port `3306`.
+- **Docker:** Run `docker compose up -d` from the repository root.
 
-### 2. Configure and run the backend
+### 2. Run the backend
 ```bash
 cd backend
-cp .env.example .env    # On Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
 # Edit .env and set DB_PASSWORD (and DB_USER/DB_HOST/DB_NAME if different)
 npm install
 npm start               # Runs on http://localhost:4000
 ```
-On startup, the backend automatically creates the `gst_invoices` database (when not using `DATABASE_URL`) and the `invoices`, `items`, and `payments` tables if they don't exist.
+On startup, the backend automatically creates the `gst_invoices` database (when not using `DATABASE_URL`) and the `invoices`, `items`, and `payments` tables if they do not exist.
 
-### 3. Configure and run the frontend
+### 3. Run the frontend
 In a second terminal:
 ```bash
 cd frontend
@@ -85,7 +48,8 @@ In development, Vite proxies `/api` requests to `http://localhost:4000`, so `fro
 cd backend
 npm test
 ```
-This covers:
+
+The test suite covers:
 - Half-paisa rounding up (`67.365 -> 67.37`)
 - All allowed GST rates (`0%`, `5%`, `18%`, `40%`)
 - The exact assignment example (Maharashtra `₹1,324.24` vs Karnataka `₹1,324.23`)
@@ -101,23 +65,7 @@ $env:RUN_MYSQL_TESTS="true"; npm test
 RUN_MYSQL_TESTS=true npm test
 ```
 
-## Live Deployment
-
-- **Frontend (Vercel):** https://gst-invoice-rosy.vercel.app/
-- **Backend API (Render):** https://gst-invoice-1.onrender.com
-- **API Health Check:** https://gst-invoice-1.onrender.com/api/health
-- **Database:** TiDB Cloud Starter (MySQL-compatible, TLS enabled)
-
-> **Note:** The backend runs on Render's free tier, so if it has been idle for a while the first request may take ~30–50 seconds to wake up.
-
-## Key Design Decisions
-- **MVC architecture** in `backend/src/` separates MySQL persistence (`models`), JSON formatting/derived fields (`views`), request handling (`controllers`), and route wiring (`routes`).
-- **Exact integer arithmetic:** Money is stored as integer paise (`BIGINT UNSIGNED`) and quantity in thousandths (`INT UNSIGNED`), with `BigInt` half-up rounding per item so there are zero floating-point errors.
-- **Derived totals & status:** Totals, balance, and payment status are computed on the server from items and payments on every read, so they can never go out of sync.
-- **Concurrency safety:** Recording a payment locks the invoice row (`SELECT ... FOR UPDATE`) inside a MySQL transaction so two simultaneous payments cannot overpay an invoice.
-- **Server-side validation only relied on:** All checks live in the backend; invalid inputs return clear `400` JSON errors displayed in the UI.
-
-## Not Done
+## Unfinished
 - No edit or delete for invoices and payments.
 - No search, filtering, or pagination on the invoice list.
 - No printable/PDF invoice download.
