@@ -21,7 +21,7 @@ export default function InvoiceList() {
         <table>
           <thead>
             <tr>
-              <th className="idx">#</th>
+              <th className="idx">Srno</th>
               <th>Invoice</th>
               <th>Customer</th>
               <th>Date</th>

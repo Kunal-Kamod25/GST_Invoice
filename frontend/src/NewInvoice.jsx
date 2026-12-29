@@ -127,7 +127,7 @@ export default function NewInvoice() {
       <h2>Items</h2>
       <div className="items-table">
         <div className="item head">
-          <span className="idx">#</span>
+          <span className="idx">Srno</span>
           <span>Description <Req /></span>
           <span>Quantity <Req /></span>
           <span>Unit price (₹) <Req /></span>
@@ -136,7 +136,7 @@ export default function NewInvoice() {
         </div>
         {items.map((i, idx) => (
           <div className="item" key={i.key}>
-            <span className="item-idx"><span className="item-mobile-title">Item </span>#{idx + 1}</span>
+            <span className="item-idx"><span className="item-mobile-title">Item </span>{idx + 1}</span>
             <label className="item-desc"><span className="item-label">{LABELS.description} <Req /></span><input {...itemField(i.key, 'description')} /></label>
             <label className="item-qty"><span className="item-label">{LABELS.qty} <Req /></span><input inputMode="decimal" {...itemField(i.key, 'qty')} /></label>
             <label className="item-price"><span className="item-label">{LABELS.price} <Req /></span><input inputMode="decimal" {...itemField(i.key, 'price')} /></label>

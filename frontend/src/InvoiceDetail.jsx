@@ -42,7 +42,7 @@ export default function InvoiceDetail({ id }) {
 
   const sameState = inv.state === 'Maharashtra';
   const summary = [['Taxable value', inv.taxable], ...(sameState ? [['CGST', inv.cgst], ['SGST', inv.sgst]] : [['IGST', inv.igst]]),
-    ['Invoice total', inv.total], ['Paid', inv.paid], ['Balance', inv.balance]];
+  ['Invoice total', inv.total], ['Paid', inv.paid], ['Balance', inv.balance]];
 
   return (
     <>
@@ -52,7 +52,7 @@ export default function InvoiceDetail({ id }) {
         <table>
           <thead>
             <tr>
-              <th className="idx">#</th>
+              <th className="idx">Srno</th>
               <th>Item &amp; Description</th>
               <th className="num">Qty</th>
               <th className="num">Rate</th>
@@ -107,7 +107,7 @@ export default function InvoiceDetail({ id }) {
               <table>
                 <thead>
                   <tr>
-                    <th className="idx">#</th>
+                    <th className="idx">Srno</th>
                     <th>Date received</th>
                     <th className="num">Amount</th>
                   </tr>
