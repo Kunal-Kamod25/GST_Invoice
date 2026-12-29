@@ -101,24 +101,14 @@ $env:RUN_MYSQL_TESTS="true"; npm test
 RUN_MYSQL_TESTS=true npm test
 ```
 
-## Free Deployment Guide
+## Live Deployment
 
-1. **MySQL Database (Free Tier)**
-   Create a free MySQL database on **Aiven** (MySQL free tier) or **TiDB Cloud Serverless** (MySQL-compatible). Copy the connection string (`mysql://user:pass@host:port/dbname`).
-2. **Backend (Render)**
-   - Push this repo to GitHub.
-   - On Render, create a new **Web Service** pointing to the `backend` folder (or use `render.yaml`).
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Health Check Path: `/api/health`
-   - Environment variables:
-     - `DATABASE_URL` = your cloud MySQL connection URL
-     - `DB_SSL` = `true`
-     - `CORS_ORIGIN` = your deployed frontend URL (e.g. `https://your-app.vercel.app`)
-3. **Frontend (Vercel)**
-   - Import the GitHub repo on Vercel and set **Root Directory** to `frontend`.
-   - Add environment variable `VITE_API_URL` = your Render backend URL (no trailing slash).
-   - Deploy! (SPA rewrites are configured in `frontend/vercel.json`.)
+- **Frontend (Vercel):** https://gst-invoice-rosy.vercel.app/
+- **Backend API (Render):** https://gst-invoice-1.onrender.com
+- **API Health Check:** https://gst-invoice-1.onrender.com/api/health
+- **Database:** TiDB Cloud Starter (MySQL-compatible, TLS enabled)
+
+> **Note:** The backend runs on Render's free tier, so if it has been idle for a while the first request may take ~30–50 seconds to wake up.
 
 ## Key Design Decisions
 - **MVC architecture** in `backend/src/` separates MySQL persistence (`models`), JSON formatting/derived fields (`views`), request handling (`controllers`), and route wiring (`routes`).
