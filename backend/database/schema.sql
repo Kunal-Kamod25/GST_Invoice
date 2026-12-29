@@ -1,6 +1,8 @@
 -- Standalone MySQL schema for the GST Invoice App.
 -- The server also executes CREATE TABLE IF NOT EXISTS automatically on startup.
 -- Money is stored as integer paise; quantity is stored in thousandths.
+-- invoice_counter ensures strictly sequential INV-0001, INV-0002... numbers
+-- even on distributed MySQL-compatible databases like TiDB Cloud.
 
 CREATE DATABASE IF NOT EXISTS gst_invoices
   CHARACTER SET utf8mb4
@@ -8,8 +10,16 @@ CREATE DATABASE IF NOT EXISTS gst_invoices
 
 USE gst_invoices;
 
+CREATE TABLE IF NOT EXISTS invoice_counter (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  next_no INT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO invoice_counter (id, next_no) VALUES (1, 1);
+
 CREATE TABLE IF NOT EXISTS invoices (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  invoice_no INT UNSIGNED NULL UNIQUE,
   customer VARCHAR(255) NOT NULL,
   state VARCHAR(100) NOT NULL,
   date DATE NOT NULL,

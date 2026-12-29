@@ -5,7 +5,8 @@ export function formatInvoice({ invoice, items, payments }) {
   const paid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
   const balance = totals.total - paid;
   const status = balance === 0 ? 'Paid' : paid === 0 ? 'Unpaid' : 'Partially paid';
-  const number = `INV-${String(invoice.id).padStart(4, '0')}`;
+  const seq = invoice.invoice_no ?? invoice.id;
+  const number = `INV-${String(seq).padStart(4, '0')}`;
 
   return {
     id: Number(invoice.id),

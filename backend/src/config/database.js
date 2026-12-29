@@ -1,8 +1,13 @@
 import mysql from 'mysql2/promise';
 
 const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS invoice_counter (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+    next_no INT UNSIGNED NOT NULL
+  ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS invoices (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    invoice_no INT UNSIGNED NULL UNIQUE,
     customer VARCHAR(255) NOT NULL,
     state VARCHAR(100) NOT NULL,
     date DATE NOT NULL,
@@ -100,4 +105,40 @@ export async function initSchema(pool) {
   for (const sql of SCHEMA_STATEMENTS) {
     await pool.query(sql);
   }
+
+  // Upgrade existing databases created before invoice_no existed.
+  const [cols] = await pool.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'invoice_no'`
+  );
+  if (cols.length === 0) {
+    await pool.query('ALTER TABLE invoices ADD COLUMN invoice_no INT UNSIGNED NULL');
+  }
+
+  const [indexes] = await pool.query(
+    `SELECT INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND INDEX_NAME = 'uq_invoices_invoice_no'`
+  );
+  if (indexes.length === 0) {
+    await pool.query('CREATE UNIQUE INDEX uq_invoices_invoice_no ON invoices (invoice_no)');
+  }
+
+  // Backfill any invoices missing invoice_no in creation order (fixes TiDB 30001 jumps).
+  const [missingRows] = await pool.query(
+    'SELECT id FROM invoices WHERE invoice_no IS NULL ORDER BY id ASC'
+  );
+  const [[maxRow]] = await pool.query(
+    'SELECT COALESCE(MAX(invoice_no), 0) AS max_no FROM invoices'
+  );
+  let nextNo = Number(maxRow.max_no) + 1;
+  for (const row of missingRows) {
+    await pool.query('UPDATE invoices SET invoice_no = ? WHERE id = ?', [nextNo, row.id]);
+    nextNo += 1;
+  }
+
+  // Ensure the atomic sequence counter exists and stays ahead of existing invoice numbers.
+  await pool.query('INSERT IGNORE INTO invoice_counter (id, next_no) VALUES (1, ?)', [nextNo]);
+  await pool.query('UPDATE invoice_counter SET next_no = GREATEST(next_no, ?) WHERE id = 1', [
+    nextNo,
+  ]);
 }

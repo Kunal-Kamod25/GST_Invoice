@@ -29,7 +29,7 @@ function createMemoryInvoiceModel() {
     async create({ customer, state, date, items }) {
       const id = nextInvoiceId++;
       const rec = {
-        invoice: { id, customer, state, date },
+        invoice: { id, invoice_no: id, customer, state, date },
         items: items.map((it) => ({ id: nextItemId++, invoice_id: id, ...it })),
         payments: [],
       };
@@ -110,6 +110,8 @@ test('assignment example: tax, payments, and invalid input', async (t) => {
     [ka.taxable, ka.cgst, ka.sgst, ka.igst, ka.total],
     [116850, 0, 0, 15573, 132423]
   );
+  assert.equal(mh.number, 'INV-0001');
+  assert.equal(ka.number, 'INV-0002');
   assert.notEqual(mh.number, ka.number);
 
   // Payment flow on Maharashtra invoice

@@ -24,7 +24,7 @@ function normalizePayment(row) {
 export function createInvoiceModel(pool) {
   async function loadRecord(conn, id) {
     const [invoiceRows] = await conn.query(
-      "SELECT id, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices WHERE id = ?",
+      "SELECT id, invoice_no, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices WHERE id = ?",
       [id]
     );
     if (invoiceRows.length === 0) return null;
@@ -39,7 +39,14 @@ export function createInvoiceModel(pool) {
     );
 
     return {
-      invoice: { ...invoiceRows[0], id: Number(invoiceRows[0].id) },
+      invoice: {
+        ...invoiceRows[0],
+        id: Number(invoiceRows[0].id),
+        invoice_no:
+          invoiceRows[0].invoice_no != null
+            ? Number(invoiceRows[0].invoice_no)
+            : Number(invoiceRows[0].id),
+      },
       items: itemRows.map(normalizeItem),
       payments: paymentRows.map(normalizePayment),
     };
@@ -52,7 +59,7 @@ export function createInvoiceModel(pool) {
 
     async findAll() {
       const [invoiceRows] = await pool.query(
-        "SELECT id, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices ORDER BY id DESC"
+        "SELECT id, invoice_no, customer, state, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM invoices ORDER BY COALESCE(invoice_no, id) DESC, id DESC"
       );
       if (invoiceRows.length === 0) return [];
 
@@ -80,7 +87,11 @@ export function createInvoiceModel(pool) {
       return invoiceRows.map((row) => {
         const id = Number(row.id);
         return {
-          invoice: { ...row, id },
+          invoice: {
+            ...row,
+            id,
+            invoice_no: row.invoice_no != null ? Number(row.invoice_no) : id,
+          },
           items: itemsByInvoice.get(id) || [],
           payments: paymentsByInvoice.get(id) || [],
         };
@@ -95,9 +106,19 @@ export function createInvoiceModel(pool) {
       const conn = await pool.getConnection();
       try {
         await conn.beginTransaction();
+
+        // Generate a strictly sequential invoice number inside the transaction
+        // so distributed DBs (like TiDB Cloud) never jump to 30001.
+        await conn.query('INSERT IGNORE INTO invoice_counter (id, next_no) VALUES (1, 1)');
+        const [counterRows] = await conn.query(
+          'SELECT next_no FROM invoice_counter WHERE id = 1 FOR UPDATE'
+        );
+        const invoiceNo = Number(counterRows[0].next_no);
+        await conn.query('UPDATE invoice_counter SET next_no = next_no + 1 WHERE id = 1');
+
         const [result] = await conn.query(
-          'INSERT INTO invoices (customer, state, date) VALUES (?, ?, ?)',
-          [customer, state, date]
+          'INSERT INTO invoices (invoice_no, customer, state, date) VALUES (?, ?, ?, ?)',
+          [invoiceNo, customer, state, date]
         );
         const invoiceId = Number(result.insertId);
 

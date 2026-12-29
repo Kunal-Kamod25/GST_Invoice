@@ -21,6 +21,7 @@ test('MySQL end-to-end assignment example', { skip: !shouldRun }, async (t) => {
   await pool.query('DELETE FROM payments');
   await pool.query('DELETE FROM items');
   await pool.query('DELETE FROM invoices');
+  await pool.query('UPDATE invoice_counter SET next_no = 1 WHERE id = 1');
 
   const app = createApp({ invoiceModel: createInvoiceModel(pool) });
   const server = app.listen(0);
