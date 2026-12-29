@@ -38,19 +38,24 @@ A web app for a Maharashtra shop owner to create GST invoices, view balances, an
 
 ## Install and Run on a New Computer
 
+Everything runs locally for **free** using Node.js and MySQL (or Docker Desktop). Environment templates are provided in `backend/.env.example` and `frontend/.env.example` — no secrets are committed.
+
 ### Prerequisites
 - **Node.js 20.12+** (tested on Node 22)
-- **MySQL 8.0+** (or MySQL 9.x), or Docker Desktop
+- **MySQL 8.0+** (or MySQL 9.x), or **Docker Desktop**
 
 ### 1. Start MySQL
 - **Local MySQL:** Ensure your MySQL Server service is running on port `3306`.
 - **Docker:** Run `docker compose up -d` from the repository root.
 
-### 2. Run the backend
+### 2. Configure and run the backend
 ```bash
 cd backend
 cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
-# Edit .env and set DB_PASSWORD (and DB_USER/DB_HOST/DB_NAME if different)
+```
+Edit `backend/.env` and fill in your database settings (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, or set `DATABASE_URL` and `DB_SSL=true` for a cloud MySQL database).
+
+```bash
 npm install
 npm start               # Runs on http://localhost:4000
 ```
@@ -63,7 +68,7 @@ cd frontend
 npm install
 npm run dev             # Open http://localhost:5173
 ```
-In development, Vite proxies `/api` requests to `http://localhost:4000`, so `frontend/.env` is not needed locally.
+In development, Vite proxies `/api` requests to `http://localhost:4000`, so `frontend/.env` is not needed locally. For a deployed frontend, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` to your backend URL.
 
 ## Run Tests
 
@@ -72,24 +77,44 @@ cd backend
 npm test
 ```
 
-The test suite covers:
-- Half-paisa rounding up (`67.365 -> 67.37`)
-- All allowed GST rates (`0%`, `5%`, `18%`, `40%`)
-- The exact assignment example (Maharashtra `₹1,324.24` vs Karnataka `₹1,324.23`)
-- Payment lifecycle (`Unpaid` → `Partially paid` with `₹1,000.00` → rejects `₹324.25`, `0`, negative → `Paid` with `₹324.24`)
-- Server-side validation (empty items, negative qty, zero price, invalid rate/date, missing customer)
+The automated test suite (`backend/test/invoice.test.js`) runs using Node's built-in test runner and checks:
+- **Half-paisa rounding up:** `67.365` rounds up to `67.37`
+- **All allowed GST rates:** `0%`, `5%`, `18%`, and `40%`
+- **Exact assignment tax example:**
+  - Items:
+    | Item | Quantity | Unit price (₹) | GST rate | Taxable value (₹) |
+    |---|---|---|---|---|
+    | Visiting cards | 3 | 249.50 | 18% | 748.50 |
+    | Paper bags | 10 | 42.00 | 5% | 420.00 |
+  - Expected server-calculated totals:
+    | Amount (₹) | Customer in Maharashtra | Customer in Karnataka |
+    |---|---|---|
+    | Taxable value | 1,168.50 | 1,168.50 |
+    | CGST | 77.87 | – |
+    | SGST | 77.87 | – |
+    | IGST | – | 155.73 |
+    | **Invoice total** | **1,324.24** | **1,324.23** |
+- **Payment lifecycle on the Maharashtra invoice:**
+  1. Initial status is **Unpaid** (balance `₹1,324.24`).
+  2. Record payment of **₹1,000.00** → balance becomes **₹324.24**, status becomes **Partially paid**.
+  3. Attempt payment of **₹324.25** (or `0`, `-5`, `abc`, `""`) → **rejected** with HTTP `400` and a clear error message.
+  4. Record payment of **₹324.24** → balance becomes **₹0.00**, status becomes **Paid**.
+- **Server-side validation:** Rejects empty customer name, invalid date (e.g., `2026-02-30`), empty items list, negative quantity, zero unit price, blank GST rate, and disallowed GST rate (e.g., `12%`).
 
-To also run the integration test against a live MySQL server (creates `gst_invoices_test`):
+### Optional: MySQL Integration Test
+To also run `backend/test/mysql.integration.test.js` against a live MySQL server (creates `gst_invoices_test` and runs the exact same example end-to-end):
 ```bash
 cd backend
-# PowerShell:
+# Windows PowerShell:
 $env:RUN_MYSQL_TESTS="true"; npm test
 # macOS/Linux:
 RUN_MYSQL_TESTS=true npm test
 ```
 
 ## Unfinished
-- No edit or delete UI for invoices and payments (`DELETE /api/invoices/:id` is available on the backend API only).
-- No search, filtering, or pagination on the invoice list.
-- No printable/PDF invoice download.
-- Business details in `frontend/src/shopInfo.js` (`email`, `gstin`) are left blank to be filled in with your real shop info.
+- **No edit or delete UI** for invoices or payments (`DELETE /api/invoices/:id` is implemented on the backend API only, with no button in the UI).
+- **No search, filtering, or pagination** on the invoice list.
+- **No printable / PDF invoice download** feature.
+- **No customer address, pincode, or phone fields** (kept intentionally simple to match the assignment scope).
+- **No authentication / multi-user support** (single shop-owner app, not required by the assignment).
+- **Shop header details** (`email`, `gstin`) in `frontend/src/shopInfo.js` are left blank for the shop owner to fill in.
